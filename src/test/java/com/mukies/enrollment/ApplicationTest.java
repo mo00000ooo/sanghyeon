@@ -30,4 +30,12 @@ class ApplicationTest {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("NOT_FOUND"));
     }
+
+    @Test
+    void Accept가_JSON이_아니어도_JSON으로_응답한다() throws Exception {
+        mvc.perform(get("/health").accept("application/xml")).andExpect(status().isOk());
+        mvc.perform(get("/courses/0").accept("text/html"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("COURSE_NOT_FOUND"));
+    }
 }

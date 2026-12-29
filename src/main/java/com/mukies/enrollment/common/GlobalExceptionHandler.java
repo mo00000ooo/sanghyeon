@@ -46,6 +46,9 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             case 500 -> ErrorCode.INTERNAL_ERROR;
             default -> ErrorCode.INVALID_REQUEST;
         };
+        if (code == ErrorCode.INTERNAL_ERROR) {
+            log.error("처리하지 못한 오류", e);
+        }
         return ResponseEntity.status(status).headers(headers).body(ErrorResponse.of(code));
     }
 
