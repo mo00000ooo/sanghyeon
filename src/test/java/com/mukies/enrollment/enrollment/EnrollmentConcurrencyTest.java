@@ -187,9 +187,39 @@ class EnrollmentConcurrencyTest {
         assertBusyWhileLocked(Student.class, student.getId(), student, course);
     }
 
+    /** 락을 기다리는 요청이 DB 연결 20개를 모두 쓰면, 나머지는 락이 아니라 연결을 기다리다 503을 받는다. */
+    @Test
+    void 강좌가_잠긴_동안_몰린_신청은_모두_503으로_끝나고_인원이_그대로다() throws Exception {
+        Course course = course(3, 30, slot(0));
+        List<HttpRequest> requests = students(100).stream().map(s -> enroll(s, course)).toList();
+
+        whileLocked(Course.class, course.getId(), () -> {
+            assertThat(sendTogether(requests)).extracting(Reply::outcome).containsOnly("SERVER_BUSY");
+        });
+
+        assertSeats(course, 0);
+    }
+
     /** 다른 트랜잭션이 행을 잠근 동안에는 503이고, 락이 풀리면 같은 요청이 성공하는지 확인한다. */
     private void assertBusyWhileLocked(Class<?> type, Long id, Student student, Course course)
             throws Exception {
+        whileLocked(type, id, () -> {
+            HttpResponse<String> response = exchange(enroll(student, course));
+            assertThat(response.statusCode()).isEqualTo(503);
+            assertThat(Reply.of(response).outcome()).isEqualTo("SERVER_BUSY");
+            assertThat(response.headers().firstValue("Retry-After")).hasValue("1");
+            assertSeats(course, 0);
+        });
+        assertThat(send(enroll(student, course)).status()).isEqualTo(201);
+        assertSeats(course, 1);
+    }
+
+    private interface Action {
+
+        void run() throws Exception;
+    }
+
+    private void whileLocked(Class<?> type, Long id, Action action) throws Exception {
         CountDownLatch locked = new CountDownLatch(1);
         CountDownLatch release = new CountDownLatch(1);
         try (ExecutorService executor = Executors.newSingleThreadExecutor()) {
@@ -201,19 +231,12 @@ class EnrollmentConcurrencyTest {
                     }));
             try {
                 await(locked);
-                HttpResponse<String> response = exchange(enroll(student, course));
-
-                assertThat(response.statusCode()).isEqualTo(503);
-                assertThat(Reply.of(response).outcome()).isEqualTo("SERVER_BUSY");
-                assertThat(response.headers().firstValue("Retry-After")).hasValue("1");
-                assertSeats(course, 0);
+                action.run();
             } finally {
                 release.countDown();
             }
             holder.get();
         }
-        assertThat(send(enroll(student, course)).status()).isEqualTo(201);
-        assertSeats(course, 1);
     }
 
     /** 모든 스레드가 준비된 뒤에 한꺼번에 출발시킨다. */

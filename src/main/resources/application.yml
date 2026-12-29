@@ -3,6 +3,8 @@ server:
   shutdown: graceful
   tomcat:
     accept-count: 1000 # 요청이 한꺼번에 몰려도 연결을 거절하지 않고 줄을 세운다
+    threads:
+      max: 1000 # 기본값 200이면 1,000건 중 800건이 스레드를 기다리느라 아래의 5초를 넘긴다
 
 spring:
   datasource:
