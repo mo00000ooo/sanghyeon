@@ -187,7 +187,7 @@ class EnrollmentConcurrencyTest {
         assertBusyWhileLocked(Student.class, student.getId(), student, course);
     }
 
-    /** 락을 기다리는 요청이 DB 연결 20개를 모두 쓰면, 나머지는 락이 아니라 연결을 기다리다 503을 받는다. */
+    /** 락을 기다리는 요청이 DB 연결을 모두 쓰면, 나머지는 락이 아니라 연결을 기다리다 503을 받는다. */
     @Test
     void 강좌가_잠긴_동안_몰린_신청은_모두_503으로_끝나고_인원이_그대로다() throws Exception {
         Course course = course(3, 30, slot(0));

@@ -8,13 +8,14 @@ server:
 
 spring:
   datasource:
-    # 대기 상한 5초(Q-09) = 연결 대기 2초 + 학생 락 1.5초 + 강좌 락 1.5초
-    url: jdbc:h2:mem:enrollment;DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=1500
+    # 대기 상한 5초(Q-09) = 연결 대기 4초 + 학생 락 0.5초 + 강좌 락 0.5초
+    # 요청이 몰리면 대부분 연결을 기다리므로 연결에 시간을 많이 준다. 락은 연결을 얻은 10건만 다툰다.
+    url: jdbc:h2:mem:enrollment;DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=500
     username: sa
     password: ""
     hikari:
-      maximum-pool-size: 20
-      connection-timeout: 2000
+      maximum-pool-size: 10
+      connection-timeout: 4000
   jpa:
     open-in-view: false
     hibernate:

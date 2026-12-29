@@ -1,7 +1,7 @@
 # 테스트마다 별도의 DB를 쓰고, 초기 데이터 없이 시작한다.
 spring:
   datasource:
-    url: jdbc:h2:mem:${random.uuid};DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=1500
+    url: jdbc:h2:mem:${random.uuid};DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=500
 
 app:
   seed:
