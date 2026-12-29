@@ -23,6 +23,9 @@ MASKS = [
     (re.compile(re.escape(str(Path.home()))), "~"),
 ]
 
+# 다른 에이전트나 세션에 일을 맡기는 도구
+DELEGATES = {"Agent", "SendMessage", "mcp__ccd_session__start_session"}
+
 
 def clean(text):
     text = re.sub(r"<system-reminder>.*?</system-reminder>", "", text, flags=re.S)
@@ -92,8 +95,10 @@ def read_turns(lines, last_answer=""):
                     answer.append(block["text"])
                 elif block.get("type") == "tool_use":
                     answer.clear()
-                    if block.get("name") == "Agent":
-                        add("하위 작업에 보낸 프롬프트", block["input"].get("prompt", ""))
+                    if block.get("name") in DELEGATES:
+                        sent = block["input"]
+                        parts = [sent.get(key) for key in ("title", "background", "prompt", "message")]
+                        add("하위 작업에 보낸 프롬프트", "\n\n".join(filter(None, parts)))
         elif any(block.get("type") == "tool_result" for block in content):
             result = entry.get("toolUseResult")
             if isinstance(result, dict) and isinstance(result.get("answers"), dict):
@@ -144,7 +149,9 @@ def export(transcript, session_id, last_answer=""):
 def main():
     if "--all" in sys.argv:
         project = re.sub(r"[^A-Za-z0-9]", "-", str(ROOT))
-        for transcript in sorted((Path.home() / ".claude/projects" / project).glob("*.jsonl")):
+        logs = Path.home() / ".claude/projects"
+        folders = [logs / project, *logs.glob(f"{project}--claude-worktrees-*")]  # 하위 세션은 워크트리에서 일한다
+        for transcript in sorted(file for folder in folders for file in folder.glob("*.jsonl")):
             result = export(transcript, transcript.stem)
             if result:
                 print(f"{result[0].relative_to(ROOT)}: 프롬프트 {result[1]}개")
