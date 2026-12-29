@@ -1,0 +1,20 @@
+package com.mukies.enrollment.common;
+
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+
+/** 목록 조회의 page, size 파라미터. 컨트롤러에서 {@code @Valid PageQuery}로 받는다. */
+public record PageQuery(@Min(0) Integer page, @Min(1) @Max(1000) Integer size) {
+
+    public PageQuery {
+        page = page == null ? 0 : page;
+        size = size == null ? 50 : size;
+    }
+
+    public Pageable toPageable() {
+        return PageRequest.of(page, size, Sort.by("id"));
+    }
+}

@@ -1,0 +1,28 @@
+server:
+  port: 8080
+  shutdown: graceful
+  tomcat:
+    accept-count: 1000 # 요청이 한꺼번에 몰려도 연결을 거절하지 않고 줄을 세운다
+
+spring:
+  datasource:
+    # 대기 상한 5초(Q-09) = 연결 대기 2초 + 학생 락 1.5초 + 강좌 락 1.5초
+    url: jdbc:h2:mem:enrollment;DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=1500
+    username: sa
+    password: ""
+    hikari:
+      maximum-pool-size: 20
+      connection-timeout: 2000
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: create
+    properties:
+      hibernate:
+        default_batch_fetch_size: 1000 # 목록 한 쪽(최대 1,000건)의 연관 자료를 한 번에 읽는다
+        jdbc.batch_size: 500
+        order_inserts: true
+
+app:
+  seed:
+    enabled: true

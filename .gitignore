@@ -4,3 +4,9 @@ PROBLEM.md
 .claude/settings.local.json
 __pycache__/
 .DS_Store
+
+.claude/worktrees/
+.gradle/
+build/
+.idea/
+*.iml
