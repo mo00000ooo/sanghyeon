@@ -228,7 +228,8 @@ class EnrollmentRuleTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"", "{", "{}", "{\"courseId\": null}", "{\"courseId\": \"abc\"}", "[]"})
+    @ValueSource(strings = {"", "{", "{}", "{\"courseId\": null}", "{\"courseId\": \"abc\"}",
+        "{\"courseId\": 1.5}", "[]"})
     void 본문이_잘못되면_학생을_찾기_전에_400이다(String body) throws Exception {
         rejected(enroll(UNKNOWN_ID, body), 400, "INVALID_REQUEST");
     }
