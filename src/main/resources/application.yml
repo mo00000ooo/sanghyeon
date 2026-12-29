@@ -25,6 +25,8 @@ spring:
         jdbc.batch_size: 500
         order_inserts: true
   jackson:
+    mapper:
+      allow-coercion-of-scalars: false # 명세대로 정수만 받고, "15" 같은 문자열은 거절한다
     deserialization:
       accept-float-as-int: false # courseId 1.5를 1로 잘라 다른 강좌에 신청하지 않도록 거절한다
 
