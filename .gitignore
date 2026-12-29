@@ -1,0 +1,6 @@
+# 과제 원문은 제출물이 아니므로 올리지 않는다
+PROBLEM.md
+
+.claude/settings.local.json
+__pycache__/
+.DS_Store
