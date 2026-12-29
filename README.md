@@ -45,6 +45,6 @@ python3 scripts/load_test.py
 | [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) | 요구사항 분석, 결정과 이유, 동시성 제어 전략 |
 | [docs/API.md](docs/API.md) | API 명세와 시험에 쓸 수 있는 ID |
 | [CLAUDE.md](CLAUDE.md) | AI 에이전트 지침 |
-| [prompts/](prompts/) | AI에 입력한 프롬프트 기록 |
+| [prompts/](prompts/README.md) | AI 활용 과정 안내와 프롬프트 기록 |
 
 코드는 `src/main/java/com/mukies/enrollment`에 있고, 신청과 동시성 제어는 `enrollment/EnrollmentService.java`에서 시작해 읽으면 됩니다.
