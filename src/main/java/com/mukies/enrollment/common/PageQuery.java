@@ -6,8 +6,11 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 
-/** 목록 조회의 page, size 파라미터. 컨트롤러에서 {@code @Valid PageQuery}로 받는다. */
-public record PageQuery(@Min(0) Integer page, @Min(1) @Max(1000) Integer size) {
+/**
+ * 목록 조회의 page, size 파라미터. 컨트롤러에서 {@code @Valid PageQuery}로 받는다.
+ * page에 상한이 없으면 page × size가 int 범위를 넘어 500 오류가 난다.
+ */
+public record PageQuery(@Min(0) @Max(1_000_000) Integer page, @Min(1) @Max(1000) Integer size) {
 
     public PageQuery {
         page = page == null ? 0 : page;

@@ -111,7 +111,7 @@ class CourseQueryTest {
         mvc.perform(get(url + "&page=1"))
                 .andExpect(jsonPath("$.content[*].id", contains(second.getId().intValue())))
                 .andExpect(jsonPath("$.totalPages").value(2));
-        for (String page : new String[] {"2", "2147483647"}) {
+        for (String page : new String[] {"2", "1000000"}) {
             mvc.perform(get(url + "&page=" + page))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.content").isEmpty())
@@ -121,8 +121,8 @@ class CourseQueryTest {
 
     @ParameterizedTest
     @ValueSource(strings = {
-        "/courses?size=0", "/courses?size=1001", "/courses?page=-1", "/courses?page=a", "/courses?size=a",
-        "/courses?departmentId=a", "/courses/a"
+        "/courses?size=0", "/courses?size=1001", "/courses?page=-1", "/courses?page=1000001",
+        "/courses?page=2147483647&size=1000", "/courses?page=a", "/courses?size=a", "/courses?departmentId=a", "/courses/a"
     })
     void 범위를_벗어나거나_숫자가_아니면_400이다(String url) throws Exception {
         mvc.perform(get(url))
