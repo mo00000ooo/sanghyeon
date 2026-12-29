@@ -18,7 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class EnrollmentService {
 
-    private static final int MAX_CREDITS = 18;
+    public static final int MAX_CREDITS = 18;
 
     private final StudentRepository students;
     private final CourseRepository courses;

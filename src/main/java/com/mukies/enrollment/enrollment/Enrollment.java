@@ -39,10 +39,6 @@ public class Enrollment {
         return id;
     }
 
-    public Student getStudent() {
-        return student;
-    }
-
     public Course getCourse() {
         return course;
     }

@@ -4,6 +4,7 @@ import com.mukies.enrollment.course.Course;
 import com.mukies.enrollment.course.CourseTime;
 import com.mukies.enrollment.department.Department;
 import com.mukies.enrollment.enrollment.Enrollment;
+import com.mukies.enrollment.enrollment.EnrollmentService;
 import com.mukies.enrollment.professor.Professor;
 import com.mukies.enrollment.seed.SeedTokens.Major;
 import com.mukies.enrollment.student.Student;
@@ -39,7 +40,6 @@ class DataSeeder implements SmartInitializingSingleton {
     private static final int STUDENTS_WITHOUT_ENROLLMENT = 7_000;
     /** ID가 1번부터 이 번호까지인 강좌는 자리를 정확히 1명 남긴다(Q-23). */
     private static final int ONE_SEAT_LEFT_COURSES = 10;
-    private static final int MAX_CREDITS = 18;
     private static final int SEMESTER_YEAR = 2027;
 
     private final EntityManager em;
@@ -166,7 +166,7 @@ class DataSeeder implements SmartInitializingSingleton {
             for (Timetable timetable : timetables) {
                 List<Course> majorCourses = openCourses.stream()
                         .filter(course -> course.getDepartment() == timetable.student.getDepartment()).toList();
-                int targetCredits = 6 + random.nextInt(MAX_CREDITS - 6 + 1);
+                int targetCredits = 6 + random.nextInt(EnrollmentService.MAX_CREDITS - 6 + 1);
                 // 남은 강좌가 모두 겹치거나 마감이면 목표를 채울 수 없으므로 시도 횟수를 제한한다.
                 for (int attempt = 0; attempt < 50 && timetable.credits < targetCredits; attempt++) {
                     boolean otherMajor = random.nextBoolean();
@@ -178,7 +178,7 @@ class DataSeeder implements SmartInitializingSingleton {
         private void enroll(Timetable timetable, Course course) {
             // 같은 강좌는 자기 자신과 시간이 겹치므로 중복 신청도 여기서 걸러진다.
             if (course.getEnrolled() < course.getCapacity()
-                    && timetable.credits + course.getCredits() <= MAX_CREDITS
+                    && timetable.credits + course.getCredits() <= EnrollmentService.MAX_CREDITS
                     && timetable.courses.stream().noneMatch(course::overlaps)) {
                 course.occupySeat();
                 timetable.courses.add(course);
