@@ -27,22 +27,27 @@
 { "code": "COURSE_FULL", "message": "정원이 마감되었습니다." }
 ```
 
-| 상태 | `code` | 상황 |
-| --- | --- | --- |
-| 400 | `INVALID_REQUEST` | 본문이나 파라미터의 형식이 잘못됨 (숫자가 아닌 ID, `courseId` 누락, 범위를 벗어난 `page`와 `size`) |
-| 404 | `NOT_FOUND` | 없는 주소 |
-| 404 | `STUDENT_NOT_FOUND` | 없는 학생 |
-| 404 | `COURSE_NOT_FOUND` | 없는 강좌 |
-| 404 | `DEPARTMENT_NOT_FOUND` | 없는 학과 |
-| 404 | `ENROLLMENT_NOT_FOUND` | 신청하지 않은 강좌를 취소함 |
-| 409 | `ALREADY_ENROLLED` | 이미 신청한 강좌를 다시 신청함 |
-| 409 | `CREDIT_LIMIT_EXCEEDED` | 신청하면 합이 18학점을 넘음 |
-| 409 | `SCHEDULE_CONFLICT` | 이미 신청한 강좌와 시간이 겹침 |
-| 409 | `COURSE_FULL` | 정원이 참 |
-| 503 | `SERVER_BUSY` | 정해진 시간 안에 처리 차례가 오지 않음. `Retry-After` 헤더의 초만큼 기다린 뒤 다시 요청한다. |
-| 500 | `INTERNAL_ERROR` | 예상하지 못한 서버 오류 |
+| 상태 | `code` | `message` | 상황 |
+| --- | --- | --- | --- |
+| 400 | `INVALID_REQUEST` | 요청 형식이 올바르지 않습니다. | 본문이나 파라미터의 형식이 잘못됨 (숫자가 아닌 ID, `courseId` 누락, 범위를 벗어난 `page`와 `size`) |
+| 404 | `NOT_FOUND` | 요청한 주소를 찾을 수 없습니다. | 없는 주소 |
+| 404 | `STUDENT_NOT_FOUND` | 학생을 찾을 수 없습니다. | 없는 학생 |
+| 404 | `COURSE_NOT_FOUND` | 강좌를 찾을 수 없습니다. | 없는 강좌 |
+| 404 | `DEPARTMENT_NOT_FOUND` | 학과를 찾을 수 없습니다. | 없는 학과 |
+| 404 | `ENROLLMENT_NOT_FOUND` | 신청한 강좌가 아닙니다. | 신청하지 않은 강좌를 취소함 |
+| 409 | `ALREADY_ENROLLED` | 이미 신청한 강좌입니다. | 이미 신청한 강좌를 다시 신청함 |
+| 409 | `CREDIT_LIMIT_EXCEEDED` | 최대 18학점까지 신청할 수 있습니다. | 신청하면 합이 18학점을 넘음 |
+| 409 | `SCHEDULE_CONFLICT` | 이미 신청한 강좌와 강의 시간이 겹칩니다. | 이미 신청한 강좌와 시간이 겹침 |
+| 409 | `COURSE_FULL` | 정원이 마감되었습니다. | 정원이 참 |
+| 503 | `SERVER_BUSY` | 신청이 몰려 처리하지 못했습니다. 잠시 후 다시 시도해 주세요. | 정해진 시간 안에 처리 차례가 오지 않음. `Retry-After` 헤더의 초만큼 기다린 뒤 다시 요청한다. |
+| 500 | `INTERNAL_ERROR` | 서버 오류가 발생했습니다. | 예상하지 못한 서버 오류 |
 
 지원하지 않는 메서드는 405, 지원하지 않는 본문 형식은 415로 응답하며 `code`는 `INVALID_REQUEST`이다.
+
+- 503은 `/health`를 제외한 모든 API에서 나올 수 있다. 엔드포인트별 오류 목록에는 가능성이 큰 신청과 취소에만 적었다.
+- ID가 정수이면 0이나 음수여도 형식 오류가 아니라 없는 자료로 보아 404로 응답한다. 숫자가 아니거나 64비트 정수의 범위를 넘으면 400이다.
+- `Accept` 헤더와 관계없이 언제나 JSON으로 응답한다.
+- `/courses/%zz`처럼 URL 자체가 잘못된 요청은 애플리케이션에 닿기 전에 웹 서버가 400으로 거절하므로, 본문이 이 형식이 아니다.
 
 ### 페이지
 
@@ -99,7 +104,7 @@
 **200**: `content`의 항목은 다음과 같다.
 
 ```json
-{ "id": 1, "studentNumber": "20240001", "name": "김민준", "grade": 3, "departmentId": 1, "departmentName": "컴퓨터공학과" }
+{ "id": 1, "studentNumber": "20270001", "name": "김예진", "grade": 1, "departmentId": 20, "departmentName": "시각디자인학과" }
 ```
 
 **오류**: 400 `INVALID_REQUEST`
@@ -155,6 +160,8 @@
 ```json
 { "courseId": 1 }
 ```
+
+`courseId`는 필수이며 정수여야 한다. `1.5` 같은 소수는 400이고, 정의하지 않은 필드는 무시한다.
 
 **201**: `Location` 헤더에 `/students/{studentId}/enrollments/{courseId}`가 들어 있다.
 
